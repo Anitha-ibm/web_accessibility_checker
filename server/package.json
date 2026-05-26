@@ -1,0 +1,27 @@
+{
+  "name": "accessibility-checker-server",
+  "version": "1.0.0",
+  "description": "Backend server for accessibility checker",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [
+    "accessibility",
+    "wcag",
+    "a11y"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "cheerio": "^1.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "multer": "^1.4.5-lts.1",
+    "puppeteer": "^23.9.0"
+  }
+}
