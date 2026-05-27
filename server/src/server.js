@@ -7,7 +7,6 @@ import { checkAltText } from './services/altTextChecker.js';
 import { checkContrast } from './services/contrastChecker.js';
 import { checkLabels } from './services/labelChecker.js';
 import { checkKeyboardAccessibility } from './services/keyboardChecker.js';
-import { checkResponsiveDesign, captureScreenshot } from './services/responsiveChecker.js';
 import { checkHtmlFile } from './services/htmlFileChecker.js';
 import { isValidUrl } from './utils/validators.js';
 import { generateAISuggestion } from './config/gemini.js';
@@ -37,8 +36,27 @@ const upload = multer({
   }
 });
 
-// Serve screenshots directory as static files
-app.use('/screenshots', express.static('screenshots'));
+// Multer error handling middleware
+app.use((error, req, res, next) => {
+  if (error instanceof multer.MulterError) {
+    if (error.code === 'LIMIT_FILE_SIZE') {
+      return res.status(400).json({
+        error: 'File too large',
+        message: 'File size must be less than 5MB'
+      });
+    }
+    return res.status(400).json({
+      error: 'File upload error',
+      message: error.message
+    });
+  } else if (error) {
+    return res.status(400).json({
+      error: 'Upload error',
+      message: error.message
+    });
+  }
+  next();
+});
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -134,69 +152,6 @@ app.post('/api/check-accessibility', async (req, res) => {
   }
 });
 
-// Responsive design check endpoint
-app.post('/api/check-responsive', async (req, res) => {
-  try {
-    const { url, viewports } = req.body;
-    
-    // Validate URL
-    if (!url) {
-      return res.status(400).json({ error: 'URL is required' });
-    }
-    
-    if (!isValidUrl(url)) {
-      return res.status(400).json({ error: 'Invalid URL format' });
-    }
-    
-    console.log(`Checking responsive design for: ${url}`);
-    
-    // Run responsive check
-    const results = await checkResponsiveDesign(url, viewports);
-    
-    console.log(`Responsive check complete. Found ${results.summary.totalIssues} issues.`);
-    res.json(results);
-    
-  } catch (error) {
-    console.error('Error checking responsive design:', error);
-    res.status(500).json({ 
-      error: 'Failed to check responsive design',
-      message: error.message 
-    });
-  }
-});
-
-// Screenshot capture endpoint
-app.post('/api/capture-screenshot', async (req, res) => {
-  try {
-    const { url, viewport } = req.body;
-    
-    // Validate URL
-    if (!url) {
-      return res.status(400).json({ error: 'URL is required' });
-    }
-    
-    if (!isValidUrl(url)) {
-      return res.status(400).json({ error: 'Invalid URL format' });
-    }
-    
-    console.log(`Capturing screenshot for: ${url}`);
-    
-    // Capture screenshot
-    const screenshot = await captureScreenshot(url, viewport);
-    
-    // Send as image
-    res.set('Content-Type', 'image/png');
-    res.send(screenshot);
-    
-  } catch (error) {
-    console.error('Error capturing screenshot:', error);
-    res.status(500).json({
-      error: 'Failed to capture screenshot',
-      message: error.message
-    });
-  }
-});
-
 // HTML file upload endpoint
 app.post('/api/check-file', upload.single('htmlFile'), async (req, res) => {
   try {
@@ -277,11 +232,53 @@ Generate a clean, corrected HTML snippet (max 30 lines) that demonstrates these 
   }
 };
 
-// Start server
-app.listen(PORT, () => {
+// Global error handlers
+process.on('uncaughtException', (error) => {
+  console.error('Uncaught Exception:', error);
+  process.exit(1);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+  process.exit(1);
+});
+
+// Start server with error handling
+const server = app.listen(PORT, () => {
   console.log(`🚀 Accessibility Checker API running on http://localhost:${PORT}`);
   console.log(`📊 Health check: http://localhost:${PORT}/api/health`);
   console.log(`🔍 Check endpoint: POST http://localhost:${PORT}/api/check-accessibility`);
+}).on('error', (error) => {
+  if (error.code === 'EADDRINUSE') {
+    console.error(`❌ Error: Port ${PORT} is already in use.`);
+    console.error('Please try one of the following:');
+    console.error(`1. Stop the process using port ${PORT}`);
+    console.error(`2. Use a different port by setting PORT environment variable`);
+    console.error(`   Example: PORT=3002 npm start`);
+  } else if (error.code === 'EACCES') {
+    console.error(`❌ Error: Permission denied to use port ${PORT}`);
+    console.error('Try using a port number above 1024');
+  } else {
+    console.error('❌ Server error:', error);
+  }
+  process.exit(1);
+});
+
+// Graceful shutdown
+process.on('SIGTERM', () => {
+  console.log('SIGTERM signal received: closing HTTP server');
+  server.close(() => {
+    console.log('HTTP server closed');
+    process.exit(0);
+  });
+});
+
+process.on('SIGINT', () => {
+  console.log('\nSIGINT signal received: closing HTTP server');
+  server.close(() => {
+    console.log('HTTP server closed');
+    process.exit(0);
+  });
 });
 
 // Made with Bob

@@ -8,7 +8,7 @@
 - Support for HTTP and HTTPS protocols
 - Example URLs for quick testing
 - Loading states with visual feedback
-- Tabbed interface for different tools
+- Support for URL and file upload modes
 
 ### 2. Web Page Scanning 🔍
 - **Technology**: Puppeteer headless browser
@@ -78,47 +78,28 @@
 - Keyboard event handler implementations
 - Focus management strategies
 
-**WCAG Criteria:** 
+**WCAG Criteria:**
 - 2.1.1 Keyboard (Level A)
+- 2.4.1 Bypass Blocks (Level A)
 
-### 5. Responsive View Checker 📱💻
-**NEW FEATURE!**
-
+### 5. HTML File Upload 📄
 **What it does:**
-- Test webpage appearance across different device sizes
-- Real-time viewport preview
-- Interactive device switching
-- Custom viewport dimensions
-
-**Device Presets:**
-- **Mobile**: 375×667px (iPhone SE)
-- **Tablet**: 768×1024px (iPad)
-- **Desktop**: 1920×1080px (Full HD)
-- **Custom**: User-defined dimensions
+- Upload local HTML files for accessibility testing
+- Complete analysis without needing a live URL
+- Secure server-side processing
 
 **Features:**
-- Live iframe preview of the webpage
-- Portrait/Landscape orientation toggle
-- Refresh functionality
-- Screenshot capture capability
-- Device information display
-
-**Responsive Issues Detected:**
-- Horizontal scrollbar (content overflow)
-- Elements overflowing viewport
-- Small text on mobile (< 14px)
-- Touch targets smaller than 44×44px (WCAG 2.5.5)
-- Fixed positioning issues
-- Layout metrics and performance
+- Drag-and-drop file upload
+- File validation (HTML only)
+- 5MB file size limit
+- Same comprehensive checks as URL mode
+- AI-powered suggestions for uploaded files
 
 **Benefits:**
-- Quick responsive testing without browser DevTools
-- Identify mobile usability issues
-- Ensure touch-friendly interface
-- Test multiple viewports efficiently
-- Visual feedback on responsive design
-
-- 2.4.1 Bypass Blocks (Level A)
+- Test files before deployment
+- Check local development work
+- No need to host files publicly
+- Privacy-friendly (files processed server-side only)
 
 ### 6. AI-Powered Suggestions 🤖
 **Powered by:** Google Gemini 1.5 Flash
@@ -170,7 +151,7 @@
 - Copy-to-clipboard buttons
 - Contrast ratio details (for contrast issues)
 
-### 8. Corrected HTML Generation (Bonus) 🎁
+### 7. Corrected HTML Generation (Bonus) 🎁
 **Features:**
 - Complete corrected HTML snippet
 - Demonstrates multiple fixes

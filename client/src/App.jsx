@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
-import { Search, Loader2, AlertCircle, Eye, Sparkles, Monitor, Upload } from 'lucide-react';
+import { Search, Loader2, AlertCircle, Eye, Sparkles, Upload } from 'lucide-react';
 import { checkAccessibility, checkFile } from './services/api';
 import Results from './components/Results';
-import ResponsiveChecker from './components/ResponsiveChecker';
 
 function App() {
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [results, setResults] = useState(null);
-  const [activeTab, setActiveTab] = useState('accessibility'); // 'accessibility' or 'responsive'
   const [selectedFile, setSelectedFile] = useState(null);
   const [checkMode, setCheckMode] = useState('url'); // 'url' or 'file'
 
@@ -84,56 +82,35 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+      {/* Animated Background */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+        <div className="absolute top-40 left-40 w-80 h-80 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
+      </div>
+
       {/* Header */}
-      <header className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center space-x-3">
-            <Eye className="w-8 h-8 text-blue-600" />
+      <header className="glass shadow-lg border-b border-white/20 relative z-10 animate-fade-in">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex items-center space-x-4">
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full blur-lg opacity-50"></div>
+              <Eye className="w-12 h-12 text-blue-600 relative float" />
+            </div>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Accessibility Checker</h1>
-              <p className="text-sm text-gray-600">WCAG Compliance Tool with AI-Powered Suggestions & Responsive View Checker</p>
+              <h1 className="text-4xl font-bold gradient-text">Accessibility Checker</h1>
+              <p className="text-sm text-gray-600 mt-1">WCAG Compliance Tool with AI-Powered Suggestions</p>
             </div>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Tab Navigation */}
-        <div className="bg-white rounded-lg shadow-md mb-6">
-          <div className="flex border-b">
-            <button
-              onClick={() => setActiveTab('accessibility')}
-              className={`flex items-center space-x-2 px-6 py-4 font-medium transition-colors ${
-                activeTab === 'accessibility'
-                  ? 'border-b-2 border-blue-500 text-blue-600'
-                  : 'text-gray-600 hover:text-gray-800 hover:bg-gray-50'
-              }`}
-            >
-              <Eye className="w-5 h-5" />
-              <span>Accessibility Checker</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('responsive')}
-              className={`flex items-center space-x-2 px-6 py-4 font-medium transition-colors ${
-                activeTab === 'responsive'
-                  ? 'border-b-2 border-blue-500 text-blue-600'
-                  : 'text-gray-600 hover:text-gray-800 hover:bg-gray-50'
-              }`}
-            >
-              <Monitor className="w-5 h-5" />
-              <span>Responsive View Checker</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Accessibility Checker Tab */}
-        {activeTab === 'accessibility' && (
-          <>
-            {/* Search Form */}
-            <div className="bg-white rounded-lg shadow-lg p-8 mb-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+        {/* Search Form */}
+        <div className="glass rounded-2xl shadow-2xl p-8 mb-8 card-hover animate-fade-in">
               {/* Mode Toggle */}
-              <div className="flex space-x-2 mb-6">
+              <div className="flex space-x-3 mb-8">
                 <button
                   type="button"
                   onClick={() => {
@@ -141,9 +118,9 @@ function App() {
                     setSelectedFile(null);
                     setError('');
                   }}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-lg font-medium transition-all ${
+                  className={`flex items-center space-x-3 px-6 py-3 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 ${
                     checkMode === 'url'
-                      ? 'bg-blue-600 text-white shadow-md'
+                      ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg glow'
                       : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                   }`}
                 >
@@ -157,9 +134,9 @@ function App() {
                     setUrl('');
                     setError('');
                   }}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-lg font-medium transition-all ${
+                  className={`flex items-center space-x-3 px-6 py-3 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 ${
                     checkMode === 'file'
-                      ? 'bg-blue-600 text-white shadow-md'
+                      ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg glow'
                       : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                   }`}
                 >
@@ -330,15 +307,8 @@ function App() {
               </div>
             )}
 
-            {/* Results */}
-            {!loading && results && <Results results={results} />}
-          </>
-        )}
-
-        {/* Responsive View Checker Tab */}
-        {activeTab === 'responsive' && (
-          <ResponsiveChecker url={url} />
-        )}
+        {/* Results */}
+        {!loading && results && <Results results={results} />}
       </main>
 
       {/* Footer */}

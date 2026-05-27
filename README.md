@@ -1,6 +1,6 @@
 # Accessibility Checker for Web Pages
 
-A comprehensive web application that scans web pages for accessibility issues and provides AI-powered fix suggestions using Google's Gemini API. Now includes a **Responsive View Checker** to test your website across different device sizes!
+A comprehensive web application that scans web pages for accessibility issues and provides AI-powered fix suggestions using Google's Gemini API.
 
 ## 🌟 Features
 
@@ -10,16 +10,13 @@ A comprehensive web application that scans web pages for accessibility issues an
   - ✅ Low Contrast ratios (WCAG standards)
   - ✅ Missing Labels on form inputs
   - ✅ Keyboard Accessibility issues
-- **Responsive View Checker** 📱💻 **NEW!**:
-  - Test webpage across Mobile, Tablet, and Desktop viewports
-  - Custom viewport dimensions
-  - Portrait/Landscape orientation toggle
-  - Live iframe preview
-  - Screenshot capture capability
-  - Detects responsive design issues
+- **HTML File Upload** 📄:
+  - Upload and test local HTML files
+  - Complete accessibility analysis on uploaded files
+  - Secure server-side processing
 - **AI-Powered Suggestions**: Get intelligent fix recommendations from Google Gemini
 - **Corrected HTML Generation**: View and copy fixed HTML snippets
-- **Beautiful UI**: Modern, responsive interface built with React and Tailwind CSS
+- **Beautiful UI**: Modern, glass morphism design with smooth animations
 
 ## 🛠️ Technology Stack
 
@@ -102,30 +99,18 @@ The frontend will start on `http://localhost:3000` and should automatically open
 
 ## 📖 Usage
 
-### Accessibility Checker
-
 1. **Open the Application**: Navigate to `http://localhost:3000` in your browser
-2. **Select Accessibility Checker Tab**: Click on the "Accessibility Checker" tab
-3. **Enter URL**: Type or paste a webpage URL (e.g., `https://example.com`)
-4. **Click Check**: Click the "Check" button to start the scan
-5. **View Results**: Review the accessibility issues found, organized by category
-6. **Explore Fixes**: Expand each issue to see:
+2. **Choose Input Method**:
+   - **URL Mode**: Enter a webpage URL (e.g., `https://example.com`)
+   - **File Upload Mode**: Upload a local HTML file
+3. **Click Check**: Click the "Check" button to start the scan
+4. **View Results**: Review the accessibility issues found, organized by category
+5. **Explore Fixes**: Expand each issue to see:
    - Current problematic code
    - AI-generated suggestions
    - Fixed code snippets
-7. **Copy Solutions**: Use the copy buttons to copy fixed code
-8. **View Corrected HTML**: Scroll down to see a complete corrected HTML snippet
-
-### Responsive View Checker
-
-1. **Select Responsive View Checker Tab**: Click on the "Responsive View Checker" tab
-2. **Enter URL**: The URL from the accessibility checker will be used, or enter a new one
-3. **Choose Device**: Select from Mobile, Tablet, Desktop, or Custom viewport
-4. **Toggle Orientation**: Switch between Portrait and Landscape (for Mobile/Tablet)
-5. **Custom Dimensions**: Enter custom width and height for specific testing
-6. **View Live Preview**: See the webpage rendered in the selected viewport
-7. **Refresh**: Click refresh to reload the preview
-8. **Capture Screenshot**: Take a screenshot of the current view (optional)
+6. **Copy Solutions**: Use the copy buttons to copy fixed code
+7. **View Corrected HTML**: Scroll down to see a complete corrected HTML snippet
 
 ## 🎨 Features in Detail
 
@@ -148,18 +133,6 @@ The frontend will start on `http://localhost:3000` and should automatically open
 - Identifies interactive elements without keyboard support
 - Checks tabindex usage
 - Suggests proper ARIA roles and attributes
-
-### Responsive View Checker
-- **Device Presets**: Mobile (375×667px), Tablet (768×1024px), Desktop (1920×1080px)
-- **Custom Viewports**: Define your own dimensions
-- **Orientation Toggle**: Switch between portrait and landscape
-- **Live Preview**: Real-time iframe rendering
-- **Responsive Issues Detection**:
-  - Horizontal scrollbar (content overflow)
-  - Elements overflowing viewport
-  - Small text on mobile (< 14px)
-  - Touch targets smaller than 44×44px (WCAG 2.5.5)
-  - Fixed positioning issues
 
 ## 📊 WCAG Standards
 
@@ -194,8 +167,7 @@ accessibility-checker/
 │   ├── src/
 │   │   ├── components/    # React components
 │   │   │   ├── IssueCard.jsx
-│   │   │   ├── Results.jsx
-│   │   │   └── ResponsiveChecker.jsx  # NEW!
+│   │   │   └── Results.jsx
 │   │   ├── services/      # API service
 │   │   │   └── api.js
 │   │   ├── App.jsx        # Main app component
@@ -284,54 +256,12 @@ Check accessibility of a webpage
 }
 ```
 
-### POST `/api/check-responsive` **NEW!**
-Check responsive design across multiple viewports
+### POST `/api/check-file`
+Check accessibility of an uploaded HTML file
 
-**Request Body:**
-```json
-{
-  "url": "https://example.com",
-  "viewports": [
-    { "width": 375, "height": 667, "name": "Mobile" },
-    { "width": 768, "height": 1024, "name": "Tablet" }
-  ]
-}
-```
+**Request Body:** multipart/form-data with `htmlFile` field
 
-**Response:**
-```json
-{
-  "url": "https://example.com",
-  "results": [
-    {
-      "viewport": { "width": 375, "height": 667, "name": "Mobile" },
-      "issues": [...],
-      "metrics": {...},
-      "layout": {...}
-    }
-  ],
-  "summary": {
-    "totalIssues": 5,
-    "criticalIssues": 2,
-    "warnings": 3,
-    "viewportsTested": 2,
-    "passed": false
-  }
-}
-```
-
-### POST `/api/capture-screenshot` **NEW!**
-Capture screenshot of a webpage at specific viewport
-
-**Request Body:**
-```json
-{
-  "url": "https://example.com",
-  "viewport": { "width": 1920, "height": 1080 }
-}
-```
-
-**Response:** PNG image binary data
+**Response:** Same format as `/api/check-accessibility`
 
 ### GET `/api/health`
 Check API health status
